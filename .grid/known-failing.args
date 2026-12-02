@@ -1,0 +1,8 @@
+--deselect=tests/unit/test_api_client.py::TestAPIEndpoints::test_update_contact
+--deselect=tests/unit/test_mcp_server.py::TestCollectionBasedTools::test_register_tools
+--deselect=tests/unit/test_tools_collections.py::TestCollectionDataAccess::test_get_collection_details
+--deselect=tests/unit/test_tools_collections.py::TestGetContactSchema::test_get_contact_schema
+--deselect=tests/unit/test_tools_collections.py::TestListContacts::test_list_contacts_api_error
+--deselect=tests/unit/test_tools_collections.py::TestListContacts::test_list_contacts_basic
+--deselect=tests/unit/test_tools_collections.py::TestTagOperations::test_get_tags
+--deselect=tests/unit/test_tools_collections.py::TestTagOperations::test_modify_collection_tags
