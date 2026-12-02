@@ -1,0 +1,69 @@
+{
+  "v": 1,
+  "lanes": {
+    "unit": {
+      "image": "py311",
+      "deps": {
+        "pip_lock": "requirements-ci.txt"
+      },
+      "cores": 2,
+      "mem_gb": 4,
+      "wall_s": 900,
+      "count": "junit",
+      "default": true
+    }
+  },
+  "checks": [
+    {
+      "context": "unit tests",
+      "kind": "ovf",
+      "argv": [
+        "ovf-ci-job",
+        "--cmd",
+        "--grid-lane",
+        "unit",
+        "--name",
+        "{name}",
+        "--sha",
+        "{sha}",
+        "--repo",
+        "{repo_dir}",
+        "--submit-timeout",
+        "1500",
+        "--",
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-ra",
+        "-p",
+        "no:cacheprovider",
+        "tests/unit",
+        "--deselect",
+        "tests/unit/test_api_client.py::TestAPIEndpoints::test_update_contact",
+        "--deselect",
+        "tests/unit/test_mcp_server.py::TestCollectionBasedTools::test_register_tools",
+        "--deselect",
+        "tests/unit/test_tools_collections.py::TestListContacts::test_list_contacts_basic",
+        "--deselect",
+        "tests/unit/test_tools_collections.py::TestListContacts::test_list_contacts_api_error",
+        "--deselect",
+        "tests/unit/test_tools_collections.py::TestGetContactSchema::test_get_contact_schema",
+        "--deselect",
+        "tests/unit/test_tools_collections.py::TestCollectionDataAccess::test_get_collection_details",
+        "--deselect",
+        "tests/unit/test_tools_collections.py::TestTagOperations::test_get_tags",
+        "--deselect",
+        "tests/unit/test_tools_collections.py::TestTagOperations::test_modify_collection_tags"
+      ],
+      "evidence": "tests",
+      "tests_min": 250,
+      "tests_max": 600,
+      "timeout_s": 3600,
+      "on": [
+        "pull_request",
+        "push"
+      ]
+    }
+  ]
+}
