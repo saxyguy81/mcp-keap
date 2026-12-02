@@ -6,9 +6,11 @@ on:
   pull_request:
     branches: [ main, develop ]
 
+# Our own runner on t2 (fleet#7531: no saxyguy81 workflow uses GitHub-hosted runners).
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     name: Lint Code
     
     steps:
@@ -42,7 +44,8 @@ jobs:
         ruff format --check .
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     strategy:
       matrix:
         python-version: ['3.10', '3.11']
@@ -93,7 +96,8 @@ jobs:
         fail_ci_if_error: false
 
   security:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     name: Security Scan
     
     steps:
@@ -121,7 +125,8 @@ jobs:
         safety check
 
   type-check:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     name: Type Check
     
     steps:
@@ -145,7 +150,8 @@ jobs:
       continue-on-error: true  # Don't fail CI on type errors for now
 
   build-test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     name: Build and Import Test
     needs: [lint, test]
     
@@ -206,7 +212,8 @@ jobs:
         "
 
   coverage-report:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     name: Generate Coverage Report
     needs: [test]
     if: github.event_name == 'pull_request'
