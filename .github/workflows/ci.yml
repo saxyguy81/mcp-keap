@@ -111,9 +111,12 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
-        # Freeze only the app's dependencies for safety to scan
-        pip freeze > app-requirements.lock
+        # Freeze the app's dependencies from a fresh venv for safety to scan.
+        # On our runner the setup-python toolcache persists across jobs, so a
+        # freeze of it would also list what other jobs installed there.
+        python -m venv "$RUNNER_TEMP/app-venv"
+        "$RUNNER_TEMP/app-venv/bin/pip" install -r requirements.txt
+        "$RUNNER_TEMP/app-venv/bin/pip" freeze > app-requirements.lock
         pip install bandit[toml]
         # safety gets its own venv and scans only the app's frozen deps: its
         # own deps (filelock) carry advisories, and it crashes at startup when
