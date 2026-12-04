@@ -179,10 +179,10 @@ class TestQueryOptimizer:
         # Check that a valid strategy is returned
         valid_strategies = [
             QueryStrategy.CACHED_RESULT,
-            QueryStrategy.SERVER_OPTIMIZED, 
+            QueryStrategy.SERVER_OPTIMIZED,
             QueryStrategy.TAG_OPTIMIZED,
             QueryStrategy.BULK_RETRIEVE,
-            QueryStrategy.HYBRID
+            QueryStrategy.HYBRID,
         ]
         assert strategy in valid_strategies
 
@@ -207,10 +207,10 @@ class TestQueryOptimizer:
         # Complex queries should result in a valid strategy
         valid_strategies = [
             QueryStrategy.CACHED_RESULT,
-            QueryStrategy.SERVER_OPTIMIZED, 
+            QueryStrategy.SERVER_OPTIMIZED,
             QueryStrategy.TAG_OPTIMIZED,
             QueryStrategy.BULK_RETRIEVE,
-            QueryStrategy.HYBRID
+            QueryStrategy.HYBRID,
         ]
         assert strategy in valid_strategies
 
@@ -403,9 +403,7 @@ class TestQueryExecutor:
                 "optimize_contact_query_parameters",
                 return_value=mock_optimization,
             ):
-                with patch(
-                    "time.time", side_effect=[0, 0.150]
-                ):  # 150ms duration
+                with patch("time.time", side_effect=[0, 0.150]):  # 150ms duration
                     contacts, metrics = await executor.execute_optimized_query(
                         "list_contacts",
                         filters=[
@@ -504,9 +502,7 @@ class TestQueryExecutor:
             }
         ]
 
-        filtered_contacts = await executor._apply_client_side_filters(
-            contacts, filters
-        )
+        filtered_contacts = await executor._apply_client_side_filters(contacts, filters)
 
         assert len(filtered_contacts) == 1
         assert filtered_contacts[0]["id"] == 1

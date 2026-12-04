@@ -94,7 +94,7 @@ After comprehensive analysis of the production codebase knowledge graph against 
 ```python
 # These imports in failing tests don't exist in production:
 from src.mcp.tools import search_contacts_by_email  # ❌ Module doesn't exist
-from src.mcp.contact_tools import get_contact_details  # ❌ Module doesn't exist  
+from src.mcp.contact_tools import get_contact_details  # ❌ Module doesn't exist
 from src.mcp.tag_tools import apply_tag_to_contact  # ❌ Module doesn't exist
 ```
 
@@ -115,7 +115,9 @@ from src.mcp.tag_tools import apply_tag_to_contact  # ❌ Module doesn't exist
 ```python
 # These are actively used in production:
 from src.api.client import KeapApiService  # ✅ Core API client
-from src.mcp.optimization.optimization import QueryExecutor  # ✅ Used by tools_collections
+from src.mcp.optimization.optimization import (
+    QueryExecutor,
+)  # ✅ Used by tools_collections
 from src.mcp.server import KeapMCPServer  # ✅ Main MCP entry point
 ```
 

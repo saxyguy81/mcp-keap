@@ -96,21 +96,28 @@ class QueryOptimizer:
         if email_filters:
             # Check if ALL email filters are exact matches (can be server-optimized)
             all_exact_matches = all(
-                f.get("operator") in ["equals", "EQUALS"] 
-                for f in email_filters
+                f.get("operator") in ["equals", "EQUALS"] for f in email_filters
             )
-            
+
             if all_exact_matches:
-                logger.debug("All email filters are exact matches - allowing SERVER_OPTIMIZED strategy")
+                logger.debug(
+                    "All email filters are exact matches - allowing SERVER_OPTIMIZED strategy"
+                )
                 # Continue to check server optimizability below
             else:
-                logger.debug("Non-exact email filters detected - using BULK_RETRIEVE for comprehensive email_addresses search")
+                logger.debug(
+                    "Non-exact email filters detected - using BULK_RETRIEVE for comprehensive email_addresses search"
+                )
                 return QueryStrategy.BULK_RETRIEVE
 
         # Check for custom field filters - always use BULK_RETRIEVE for client-side processing
-        custom_field_filters = [f for f in filters if f.get("field", "").startswith("custom_fields.")]
+        custom_field_filters = [
+            f for f in filters if f.get("field", "").startswith("custom_fields.")
+        ]
         if custom_field_filters:
-            logger.debug("Custom field filters detected - using BULK_RETRIEVE for client-side processing")
+            logger.debug(
+                "Custom field filters detected - using BULK_RETRIEVE for client-side processing"
+            )
             return QueryStrategy.BULK_RETRIEVE
 
         # Check for tag-based filters
@@ -135,7 +142,7 @@ class QueryOptimizer:
 
     def _count_server_optimizable_filters(self, filters: List[Dict[str, Any]]) -> int:
         """Count filters that can be optimized server-side.
-        
+
         Updated: Email filters with EXACT matches (equals operator) can be server-optimized.
         Wildcard email patterns must still use client-side processing.
         """
@@ -146,17 +153,17 @@ class QueryOptimizer:
         for filter_condition in filters:
             field = filter_condition.get("field", "")
             operator = filter_condition.get("operator", "")
-            
+
             # Special handling for email filters - only exact matches can be server-optimized
             if field == "email":
                 if operator in ["equals", "EQUALS"]:
                     count += 1  # Exact email matches can be server-optimized
                 continue  # Other email operators (contains, etc.) remain client-side
-            
+
             # Custom fields require client-side processing
             if field.startswith("custom_fields."):
                 continue
-            
+
             if field in server_fields and operator in server_operators:
                 count += 1
 
@@ -365,27 +372,31 @@ class QueryExecutor:
         # Simple filter optimization - map common filters to API parameters
         server_params = {}
         client_filters = []
-        
+
         for filter_item in filters:
             field = filter_item.get("field", "")
             operator = filter_item.get("operator", "")
             value = filter_item.get("value", "")
-            
+
             # Map filters to API parameters
             # CRITICAL: Email filtering optimization strategy based on testing:
             # - Server-side filtering ONLY works for exact email matches (equals operator)
-            # - Wildcard patterns (*@gmail.com*) don't work server-side 
+            # - Wildcard patterns (*@gmail.com*) don't work server-side
             # - Contains/partial matches must be done client-side
             # - Server-side exact matches are much faster when we know the exact email
             if field == "email":
                 if operator == "equals":
                     # OPTIMIZATION: Use server-side for exact email matches (proven to work)
                     server_params["email"] = value
-                    logger.info(f"Optimizing exact email match '{value}' to server-side")
+                    logger.info(
+                        f"Optimizing exact email match '{value}' to server-side"
+                    )
                 else:
                     # Force non-exact email filtering to client-side (wildcards don't work server-side)
                     client_filters.append(filter_item)
-                    logger.info(f"Using client-side for email {operator} '{value}' (server-side doesn't support wildcards)")
+                    logger.info(
+                        f"Using client-side for email {operator} '{value}' (server-side doesn't support wildcards)"
+                    )
             elif field == "given_name" and operator == "contains":
                 server_params["given_name"] = f"*{value}*"
             elif field == "given_name" and operator == "equals":
@@ -457,7 +468,7 @@ class QueryExecutor:
         if query_type == "list_contacts":
             # Build server parameters from server-side filters
             server_params = {}
-            
+
             # Convert server_filters to API parameters
             if isinstance(server_filters, dict):
                 server_params.update(server_filters)
@@ -515,119 +526,127 @@ class QueryExecutor:
         return results, api_calls, server_filters, client_filters_count
 
     async def _comprehensive_optimization_search(
-        self,
-        filters: List[Dict[str, Any]], 
-        limit: int, 
-        offset: int = 0,
-        **kwargs
+        self, filters: List[Dict[str, Any]], limit: int, offset: int = 0, **kwargs
     ) -> List[Dict[str, Any]]:
         """Comprehensive search for optimization engine to ensure no contacts are missed.
-        
-        This addresses the issue where newer contacts weren't being found due to 
+
+        This addresses the issue where newer contacts weren't being found due to
         limited search scope in the optimization engine.
         """
         # Import here to avoid circular imports
         from src.mcp.tools_collections import _extract_email, _contact_matches_filters
-        
+
         matching_contacts = []
         searched_contact_ids = set()
-        
+
         # Search strategy: Get a larger sample using optimal API batch size
-        search_batch_size = max(1000, limit * 3)  # Use API maximum (1000) for efficiency
-        
+        search_batch_size = max(
+            1000, limit * 3
+        )  # Use API maximum (1000) for efficiency
+
         # First pass: Get contacts from the beginning (newest)
         response1 = await self.api_client.get_contacts(
             limit=search_batch_size,
             offset=0,
             include_custom_fields=True,
-            include_tags=True
+            include_tags=True,
         )
         contacts1 = response1.get("contacts", [])
-        
+
         # Apply email extraction and filtering
         for contact in contacts1:
-            contact['email'] = _extract_email(contact)
+            contact["email"] = _extract_email(contact)
             if _contact_matches_filters(contact, filters):
-                if contact['id'] not in searched_contact_ids:
+                if contact["id"] not in searched_contact_ids:
                     matching_contacts.append(contact)
-                    searched_contact_ids.add(contact['id'])
-                    
+                    searched_contact_ids.add(contact["id"])
+
                     if len(matching_contacts) >= limit:
                         return matching_contacts[:limit]
-        
+
         # Second pass: Get contacts from the offset position if specified
         if offset > 0 and len(matching_contacts) < limit:
             response2 = await self.api_client.get_contacts(
                 limit=search_batch_size,
                 offset=offset,
                 include_custom_fields=True,
-                include_tags=True
+                include_tags=True,
             )
             contacts2 = response2.get("contacts", [])
-            
+
             for contact in contacts2:
-                contact['email'] = _extract_email(contact)
+                contact["email"] = _extract_email(contact)
                 if _contact_matches_filters(contact, filters):
-                    if contact['id'] not in searched_contact_ids:
+                    if contact["id"] not in searched_contact_ids:
                         matching_contacts.append(contact)
-                        searched_contact_ids.add(contact['id'])
-                        
+                        searched_contact_ids.add(contact["id"])
+
                         if len(matching_contacts) >= limit:
                             return matching_contacts[:limit]
-        
+
         # Third pass: EXHAUSTIVE PAGINATION - search ALL remaining contacts
         if len(matching_contacts) < limit:
             logger.info(f"Starting exhaustive search from offset {search_batch_size}")
-            
+
             # Continue searching until we reach the end of data or find enough matches
             batch_size = 1000  # Maximum API limit for optimal efficiency
             current_offset = search_batch_size
             max_total_contacts = 50000  # Safety limit
             total_searched = search_batch_size
-            
-            while (len(matching_contacts) < limit and 
-                   total_searched < max_total_contacts):
-                
+
+            while (
+                len(matching_contacts) < limit and total_searched < max_total_contacts
+            ):
                 try:
                     response_batch = await self.api_client.get_contacts(
                         limit=batch_size,
                         offset=current_offset,
                         include_custom_fields=True,
-                        include_tags=True
+                        include_tags=True,
                     )
                     contacts_batch = response_batch.get("contacts", [])
-                    
+
                     if not contacts_batch:
-                        logger.info(f"Reached end of database at offset {current_offset}")
+                        logger.info(
+                            f"Reached end of database at offset {current_offset}"
+                        )
                         break  # No more contacts
-                    
+
                     total_searched += len(contacts_batch)
-                    
+
                     # Log progress every 5 batches
                     batch_num = (current_offset - search_batch_size) // batch_size + 1
                     if batch_num % 5 == 1:
-                        logger.info(f"Exhaustive batch {batch_num}: {len(contacts_batch)} contacts from offset {current_offset}")
-                    
+                        logger.info(
+                            f"Exhaustive batch {batch_num}: {len(contacts_batch)} contacts from offset {current_offset}"
+                        )
+
                     for contact in contacts_batch:
-                        contact['email'] = _extract_email(contact)
+                        contact["email"] = _extract_email(contact)
                         if _contact_matches_filters(contact, filters):
-                            if contact['id'] not in searched_contact_ids:
+                            if contact["id"] not in searched_contact_ids:
                                 matching_contacts.append(contact)
-                                searched_contact_ids.add(contact['id'])
-                                
+                                searched_contact_ids.add(contact["id"])
+
                                 if len(matching_contacts) >= limit:
-                                    logger.info(f"Found {len(matching_contacts)} matches after searching {total_searched} total contacts")
+                                    logger.info(
+                                        f"Found {len(matching_contacts)} matches after searching {total_searched} total contacts"
+                                    )
                                     return matching_contacts[:limit]
-                    
+
                     current_offset += batch_size
-                    
+
                 except Exception as e:
-                    logger.error(f"Error in exhaustive batch at offset {current_offset}: {e}")
+                    logger.error(
+                        f"Error in exhaustive batch at offset {current_offset}: {e}"
+                    )
                     current_offset += batch_size
                     continue
-            
-            logger.info(f"Exhaustive search complete: {total_searched} total contacts searched")
-        
+
+            logger.info(
+                f"Exhaustive search complete: {total_searched} total contacts searched"
+            )
+
         return matching_contacts[:limit]
 
     def _generate_cache_key(
@@ -701,7 +720,7 @@ class QueryExecutor:
                     # This addresses the architectural limitation where email field can be null
                     # but email_addresses array has data
                     from src.mcp.tools_collections import _contact_matches_email_filter
-                    
+
                     if not _contact_matches_email_filter(contact, operator, value):
                         matches = False
                         break

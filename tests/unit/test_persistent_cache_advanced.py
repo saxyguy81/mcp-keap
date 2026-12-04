@@ -152,8 +152,12 @@ class TestPersistentCacheManagerAdvanced:
     def test_invalidate_contacts(self, cache_manager):
         """Test invalidating contact-related cache entries"""
         # Add cache entries with contact data that will be tracked
-        cache_manager.set("contacts_result_1", {"contacts": [{"id": 123, "name": "John"}]})
-        cache_manager.set("contacts_result_2", {"contacts": [{"id": 456, "name": "Jane"}]})
+        cache_manager.set(
+            "contacts_result_1", {"contacts": [{"id": 123, "name": "John"}]}
+        )
+        cache_manager.set(
+            "contacts_result_2", {"contacts": [{"id": 456, "name": "Jane"}]}
+        )
         cache_manager.set("contact_ids_result", {"contact_ids": [123, 456]})
         cache_manager.set("tags:all", [{"id": 1, "name": "VIP"}])
         cache_manager.set("other:data", "some value")
@@ -350,7 +354,7 @@ class TestPersistentCacheManagerAdvanced:
         try:
             # Add an entry
             cache_manager.set("test", "value")
-            
+
             # Verify it was stored
             result = cache_manager.get("test")
             assert result == "value"
@@ -371,7 +375,7 @@ class TestPersistentCacheManagerAdvanced:
 
         # Add some data
         cache_manager.set("test", "value")
-        
+
         # Verify data exists
         assert cache_manager.get("test") == "value"
 
@@ -426,9 +430,7 @@ class TestPersistentCacheManagerAdvanced:
         # Check the stored expiration time using direct database access
         with cache_manager._get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute(
-                "SELECT expires_at FROM cache WHERE key = ?", ("test_ttl",)
-            )
+            cursor.execute("SELECT expires_at FROM cache WHERE key = ?", ("test_ttl",))
             result = cursor.fetchone()
 
             if result:

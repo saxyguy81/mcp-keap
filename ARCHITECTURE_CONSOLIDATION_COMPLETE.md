@@ -44,14 +44,14 @@
 **Before/After Examples:**
 ```python
 # OLD (Fixed)
-await collection_union(context, "col_a", "col_b")           # ❌
-await apply_tags_to_collection(context, collection_id, [1]) # ❌
-await get_collection_ids(context, collection_id)           # ❌
+await collection_union(context, "col_a", "col_b")  # ❌
+await apply_tags_to_collection(context, collection_id, [1])  # ❌
+await get_collection_ids(context, collection_id)  # ❌
 
-# NEW (Working)  
-await collection_union(context, ["col_a", "col_b"])        # ✅
+# NEW (Working)
+await collection_union(context, ["col_a", "col_b"])  # ✅
 await modify_collection_tags(context, collection_id, [1])  # ✅
-await get_collection_details(context, collection_id, fields=["id"]) # ✅
+await get_collection_details(context, collection_id, fields=["id"])  # ✅
 ```
 
 ### **4. Integration Tests Updated**

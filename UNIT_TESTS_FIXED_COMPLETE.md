@@ -20,11 +20,7 @@ contact = {"email": "john@company.com"}
 **Solution:** Updated tests to use actual Keap API structure:
 ```python
 # ✅ CORRECT (real API format)
-contact = {
-    "email_addresses": [
-        {"email": "john@company.com", "field": "EMAIL1"}
-    ]
-}
+contact = {"email_addresses": [{"email": "john@company.com", "field": "EMAIL1"}]}
 ```
 
 ### **🛠️ Specific Fixes Applied**
@@ -62,7 +58,7 @@ if field == "email":
 
 The `_email_matches_condition` function expects:
 ```python
-email_addresses = contact.get('email_addresses', [])
+email_addresses = contact.get("email_addresses", [])
 ```
 
 But tests were providing:
@@ -76,11 +72,9 @@ Updated all test data to match real Keap API structure:
 ```python
 # ✅ Now matches actual API response format
 contact = {
-    "email_addresses": [
-        {"email": "john@company.com", "field": "EMAIL1"}
-    ],
+    "email_addresses": [{"email": "john@company.com", "field": "EMAIL1"}],
     "given_name": "John",
-    "family_name": "Doe"
+    "family_name": "Doe",
 }
 ```
 

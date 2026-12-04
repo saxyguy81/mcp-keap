@@ -14,22 +14,25 @@ from fastmcp import FastMCP
 logger = logging.getLogger(__name__)
 
 
-def _parse_json_parameter(value: Union[str, List, Dict], expected_type: str = "list") -> Union[List, Dict]:
+def _parse_json_parameter(
+    value: Union[str, List, Dict], expected_type: str = "list"
+) -> Union[List, Dict]:
     """Parse JSON string parameter for MCP compatibility.
-    
+
     Args:
         value: Parameter value (JSON string or already parsed)
         expected_type: Expected type ("list" or "dict")
-        
+
     Returns:
         Parsed parameter
-        
+
     Raises:
         ValueError: If parsing fails or type is incorrect
     """
     if isinstance(value, str):
         try:
             import json
+
             parsed = json.loads(value)
             if expected_type == "list" and not isinstance(parsed, list):
                 raise ValueError(f"Expected list, got {type(parsed).__name__}")
@@ -43,7 +46,9 @@ def _parse_json_parameter(value: Union[str, List, Dict], expected_type: str = "l
     elif expected_type == "dict" and isinstance(value, dict):
         return value
     else:
-        raise ValueError(f"Expected {expected_type} or JSON string, got {type(value).__name__}")
+        raise ValueError(
+            f"Expected {expected_type} or JSON string, got {type(value).__name__}"
+        )
 
 
 class KeapMCPServer:
@@ -65,16 +70,16 @@ class KeapMCPServer:
 
     def _register_tools(self):
         """Register the 14 streamlined collection-based MCP tools.
-        
+
         Tools Summary:
-        - Core Contact Operations (2): list_contacts, get_contact_schema  
+        - Core Contact Operations (2): list_contacts, get_contact_schema
         - Collection Operations (4): union, intersect, diff, create_from_ids
         - Collection Data Access (3): get_collection_details, get_collection_fields, set_collection_fields
         - Tag Operations (2): get_tags, modify_collection_tags
         - Field Operations (1): modify_contact_fields
         - Contact Deletion Operations (1): delete_collection_contacts
         - System Operations (1): get_api_diagnostics
-        
+
         Features:
         - JSON string and Python list filter support
         - Default 1000 contact limit (API maximum)
@@ -92,10 +97,10 @@ class KeapMCPServer:
             order_direction: str = "ASC",
         ):
             """Universal contact search with comprehensive filters, returns collection ID.
-            
+
             This is the primary contact search tool that replaces search_contacts_by_email,
             search_contacts_by_name, query_contacts_by_custom_field, etc.
-            
+
             Args:
                 filters: List of filter conditions or JSON string. Accepts both formats:
                     - Python list: [{"field": "given_name", "operator": "equals", "value": "Scott"}]
@@ -104,20 +109,20 @@ class KeapMCPServer:
                 offset: Number of contacts to skip (default: 0)
                 order_by: Field to sort by (optional)
                 order_direction: Sort direction - "ASC" or "DESC" (default: "ASC")
-            
+
             Returns:
                 Dictionary with collection_id and count of contacts found
-            
+
             Example filters (both formats supported):
                 [{"field": "email", "operator": "contains", "value": "@company.com"}]
                 [{"field": "given_name", "operator": "equals", "value": "John"}]
                 [{"field": "family_name", "operator": "contains", "value": "Smith"}]
                 [{"field": "custom_field_7", "operator": "equals", "value": "VIP"}]
                 [{"field": "tags", "operator": "contains", "value": "customer"}]
-                
+
             JSON string format (MCP client compatibility):
                 '[{"field": "given_name", "operator": "equals", "value": "Scott"}]'
-                
+
             Multiple filters (AND logic):
                 [{"field": "given_name", "operator": "equals", "value": "John"},
                  {"field": "email", "operator": "contains", "value": "@company.com"}]
@@ -126,12 +131,14 @@ class KeapMCPServer:
             from mcp.server.fastmcp import Context
 
             context = Context()
-            return await _list_contacts(context, filters, limit, offset, order_by, order_direction)
+            return await _list_contacts(
+                context, filters, limit, offset, order_by, order_direction
+            )
 
         @self.mcp.tool()
         async def get_contact_schema():
             """Get available fields, custom fields, and filter examples.
-            
+
             Returns comprehensive schema information to help construct filters
             for the list_contacts function.
             """
@@ -145,7 +152,7 @@ class KeapMCPServer:
         @self.mcp.tool()
         async def collection_union(collection_names: Union[str, List[str]]):
             """Combine multiple collections (A ∪ B ∪ C...).
-            
+
             Args:
                 collection_names: List of collection IDs to combine (or JSON string)
             """
@@ -161,7 +168,7 @@ class KeapMCPServer:
         @self.mcp.tool()
         async def collection_intersect(collection_names: Union[str, List[str]]):
             """Find contacts present in all collections (A ∩ B ∩ C...).
-            
+
             Args:
                 collection_names: List of collection IDs to intersect (or JSON string)
             """
@@ -175,9 +182,11 @@ class KeapMCPServer:
             return await _intersect(context, collection_names)
 
         @self.mcp.tool()
-        async def collection_diff(base_collection: str, subtract_collections: Union[str, List[str]]):
+        async def collection_diff(
+            base_collection: str, subtract_collections: Union[str, List[str]]
+        ):
             """Find contacts in base but not in any subtract collections (A - B - C...).
-            
+
             Args:
                 base_collection: Base collection ID
                 subtract_collections: List of collection IDs to subtract (or JSON string)
@@ -192,17 +201,21 @@ class KeapMCPServer:
             return await _diff(context, base_collection, subtract_collections)
 
         @self.mcp.tool()
-        async def create_collection_from_ids(contact_ids: Union[str, List[Union[int, str]]], name: Optional[str] = None):
+        async def create_collection_from_ids(
+            contact_ids: Union[str, List[Union[int, str]]], name: Optional[str] = None
+        ):
             """Create a collection from a list of contact IDs.
-            
+
             This allows you to create collections from specific contact IDs,
             then use other collection-based tools to operate on those contacts.
-            
+
             Args:
                 contact_ids: List of contact IDs to include in collection (or JSON string)
                 name: Optional name for the collection (auto-generated if not provided)
             """
-            from src.mcp.tools_collections import create_collection_from_ids as _create_from_ids
+            from src.mcp.tools_collections import (
+                create_collection_from_ids as _create_from_ids,
+            )
             from mcp.server.fastmcp import Context
 
             # Parse contact_ids if it's a JSON string
@@ -212,12 +225,17 @@ class KeapMCPServer:
             return await _create_from_ids(context, contact_ids, name)
 
         @self.mcp.tool()
-        async def get_collection_details(collection_id: str, fields: Optional[Union[str, List[str]]] = None, count_only: bool = False, limit: Optional[int] = None):
+        async def get_collection_details(
+            collection_id: str,
+            fields: Optional[Union[str, List[str]]] = None,
+            count_only: bool = False,
+            limit: Optional[int] = None,
+        ):
             """Fetch contact data with comprehensive field selection from collection.
-            
+
             This consolidated function replaces collection_count and get_collection_ids.
             Supports flexible field selection for efficient data retrieval.
-            
+
             Args:
                 collection_id: Collection identifier returned from list_contacts
                 fields: List of fields to include. Options:
@@ -228,20 +246,20 @@ class KeapMCPServer:
                     - Mixed: ["id", "given_name", "email_addresses", "custom_field_7"]
                 count_only: If True, return only count information (fastest)
                 limit: Maximum contacts to return (None for all in collection)
-            
+
             Returns:
                 Dictionary with 'contacts' list, 'count', and optional 'metrics'
-                
+
             Examples:
                 # Get all data for first 10 contacts
                 get_collection_details("contacts_abc123", limit=10)
-                
+
                 # Get only names and emails (efficient)
                 get_collection_details("contacts_abc123", ["given_name", "family_name", "email_addresses"])
-                
+
                 # Get only contact IDs (most efficient)
                 get_collection_details("contacts_abc123", ["id"])
-                
+
                 # Get count only (fastest)
                 get_collection_details("contacts_abc123", count_only=True)
             """
@@ -252,11 +270,14 @@ class KeapMCPServer:
             if isinstance(fields, str):
                 try:
                     import json
+
                     parsed_fields = json.loads(fields)
                     if isinstance(parsed_fields, list):
                         fields = parsed_fields
                     else:
-                        raise ValueError(f"Fields must be a list, got {type(parsed_fields).__name__}")
+                        raise ValueError(
+                            f"Fields must be a list, got {type(parsed_fields).__name__}"
+                        )
                 except json.JSONDecodeError:
                     # Assume it's a single field name
                     fields = [fields]
@@ -268,11 +289,11 @@ class KeapMCPServer:
         @self.mcp.tool()
         async def get_tags(
             filters: Optional[Union[str, List[Dict[str, Any]]]] = None,
-            category_id: Optional[int] = None, 
-            limit: int = 1000
+            category_id: Optional[int] = None,
+            limit: int = 1000,
         ):
             """List available tags with optional filtering (like list_contacts).
-            
+
             Args:
                 filters: List of filter objects for tag name, category, id, etc. (or JSON string)
                     Supported fields:
@@ -280,7 +301,7 @@ class KeapMCPServer:
                     - "id": Tag ID
                     - "category_id": Category ID
                     - "category_name": Category name (when available)
-                    
+
                     Examples:
                     - [{"field": "name", "operator": "contains", "value": "customer"}]
                     - [{"field": "tag_name", "operator": "equals", "value": "VIP Customer"}]
@@ -297,11 +318,14 @@ class KeapMCPServer:
             if isinstance(filters, str):
                 try:
                     import json
+
                     parsed_filters = json.loads(filters)
                     if isinstance(parsed_filters, list):
                         filters = parsed_filters
                     else:
-                        raise ValueError(f"Filters must be a list, got {type(parsed_filters).__name__}")
+                        raise ValueError(
+                            f"Filters must be a list, got {type(parsed_filters).__name__}"
+                        )
                 except json.JSONDecodeError:
                     raise ValueError("Invalid JSON format for filters")
 
@@ -309,9 +333,11 @@ class KeapMCPServer:
             return await _get_tags(context, filters, category_id, limit)
 
         @self.mcp.tool()
-        async def modify_collection_tags(collection_id: str, tag_ids: Union[str, List[int]], operation: str = "add"):
+        async def modify_collection_tags(
+            collection_id: str, tag_ids: Union[str, List[int]], operation: str = "add"
+        ):
             """Bulk tag operations on contact collections.
-            
+
             Args:
                 collection_id: Collection identifier
                 tag_ids: List of tag IDs to apply/remove (or JSON string)
@@ -328,94 +354,113 @@ class KeapMCPServer:
 
         # Field Management Operations (3 tools)
         @self.mcp.tool()
-        async def get_collection_fields(collection_id: str, field_names: Union[str, List[str]]):
+        async def get_collection_fields(
+            collection_id: str, field_names: Union[str, List[str]]
+        ):
             """Get specific field values from all contacts in a collection.
-            
+
             Args:
                 collection_id: Collection identifier
                 field_names: List of field names to retrieve (or JSON string)
             """
             from src.mcp.tools_collections import get_collection_fields as _get_fields
-            
+
             # Parse field_names if it's a JSON string (for MCP compatibility)
             if isinstance(field_names, str):
                 try:
                     import json
+
                     parsed_fields = json.loads(field_names)
                     if isinstance(parsed_fields, list):
                         field_names = parsed_fields
                     else:
-                        raise ValueError(f"Field names must be a list, got {type(parsed_fields).__name__}")
+                        raise ValueError(
+                            f"Field names must be a list, got {type(parsed_fields).__name__}"
+                        )
                 except json.JSONDecodeError:
                     # Assume it's a single field name
                     field_names = [field_names]
-            
+
             return await _get_fields(collection_id, field_names)
 
         @self.mcp.tool()
-        async def set_collection_fields(collection_id: str, field_updates: Union[str, Dict[str, Any]]):
+        async def set_collection_fields(
+            collection_id: str, field_updates: Union[str, Dict[str, Any]]
+        ):
             """Set field values across all contacts in a collection.
-            
+
             Args:
                 collection_id: Collection identifier
                 field_updates: Dict of field_name -> value pairs (or JSON string)
             """
             from src.mcp.tools_collections import set_collection_fields as _set_fields
-            
+
             # Parse field_updates if it's a JSON string
             field_updates = _parse_json_parameter(field_updates, "dict")
-            
+
             return await _set_fields(collection_id, field_updates)
 
         @self.mcp.tool()
-        async def modify_contact_fields(collection_id: str, field_name: str, contact_values: Union[str, Dict[str, Any]]):
+        async def modify_contact_fields(
+            collection_id: str,
+            field_name: str,
+            contact_values: Union[str, Dict[str, Any]],
+        ):
             """Modify specific field values for specific contacts in a collection.
-            
+
             Args:
                 collection_id: Collection identifier
                 field_name: Name of the field to modify
                 contact_values: Dict of contact_id -> value mappings (or JSON string)
             """
-            from src.mcp.tools_collections import modify_contact_fields as _modify_fields
+            from src.mcp.tools_collections import (
+                modify_contact_fields as _modify_fields,
+            )
             from mcp.server.fastmcp import Context
 
             # Parse contact_values if it's a JSON string
             contact_values = _parse_json_parameter(contact_values, "dict")
 
             context = Context()
-            return await _modify_fields(context, collection_id, field_name, contact_values)
+            return await _modify_fields(
+                context, collection_id, field_name, contact_values
+            )
 
         # Contact Deletion Operations (1 tool)
         @self.mcp.tool()
         async def delete_collection_contacts(
-            collection_id: str, 
-            confirm_deletion: bool = False, 
-            dry_run: bool = True, 
-            return_metrics: bool = False
+            collection_id: str,
+            confirm_deletion: bool = False,
+            dry_run: bool = True,
+            return_metrics: bool = False,
         ):
             """Delete all contacts in a specific collection.
-            
+
             WARNING: This is a destructive operation that permanently deletes contacts.
             Use with extreme caution and always test with dry_run=True first.
-            
+
             Args:
                 collection_id: Collection identifier from list_contacts()
                 confirm_deletion: Must be True to actually delete contacts (safety check)
                 dry_run: If True, only shows what would be deleted without actually deleting
                 return_metrics: Include performance metrics in response
-                
+
             Examples:
                 # Preview what would be deleted (safe)
                 delete_collection_contacts("contacts_abc123", dry_run=True)
-                
+
                 # Actually delete all contacts (dangerous!)
                 delete_collection_contacts("contacts_abc123", confirm_deletion=True, dry_run=False)
             """
-            from src.mcp.tools_collections import delete_collection_contacts as _delete_contacts
+            from src.mcp.tools_collections import (
+                delete_collection_contacts as _delete_contacts,
+            )
             from mcp.server.fastmcp import Context
 
             context = Context()
-            return await _delete_contacts(context, collection_id, confirm_deletion, dry_run, return_metrics)
+            return await _delete_contacts(
+                context, collection_id, confirm_deletion, dry_run, return_metrics
+            )
 
         # System Operations (1 tool)
         @self.mcp.tool()
@@ -643,7 +688,7 @@ class KeapMCPServer:
                 "get_contact_schema",
                 # Collection Operations (4 tools)
                 "collection_union",
-                "collection_intersect", 
+                "collection_intersect",
                 "collection_diff",
                 "collection_count",
                 # Collection Data Access (2 tools)
@@ -665,6 +710,7 @@ class KeapMCPServer:
         """
         # For Claude Desktop, run in stdio mode
         import asyncio
+
         loop = asyncio.get_event_loop()
         loop.run_until_complete(self.mcp.run_stdio_async())
 

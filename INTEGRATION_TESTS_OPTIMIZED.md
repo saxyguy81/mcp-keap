@@ -22,7 +22,9 @@
 **Reduced API Calls:**
 ```python
 # BEFORE: Heavy individual contact fetching
-await get_collection_details(context, collection_id, fields=["id", "given_name", "family_name", "email"])
+await get_collection_details(
+    context, collection_id, fields=["id", "given_name", "family_name", "email"]
+)
 # 50+ individual API calls for large collections
 
 # AFTER: Optimized count-only operations
@@ -33,10 +35,10 @@ await get_collection_details(context, collection_id, count_only=True)
 **Smaller Test Collections:**
 ```python
 # BEFORE: Large collection performance test
-limit=50  # Too many API calls
+limit = 50  # Too many API calls
 
 # AFTER: Optimized smaller collections
-limit=10  # Sufficient for testing, much faster
+limit = 10  # Sufficient for testing, much faster
 ```
 
 ### **2. Error Handling Improvements**
@@ -69,10 +71,21 @@ elif "api_diagnostics" in diagnostics:
 **Flexible Schema Validation:**
 ```python
 # BEFORE: Rigid field requirements
-required_components = ["standard_fields", "custom_fields", "supported_operators", "filter_examples", "field_types"]
+required_components = [
+    "standard_fields",
+    "custom_fields",
+    "supported_operators",
+    "filter_examples",
+    "field_types",
+]
 
 # AFTER: Flexible schema checking
-required_components = ["standard_fields", "custom_fields", "supported_operators", "filter_examples"]
+required_components = [
+    "standard_fields",
+    "custom_fields",
+    "supported_operators",
+    "filter_examples",
+]
 # field_types is optional
 ```
 
@@ -82,7 +95,7 @@ required_components = ["standard_fields", "custom_fields", "supported_operators"
 if fields == ["id"]:
     assert "contact_ids" in details  # ID-only requests return contact_ids
 else:
-    assert "contacts" in details     # Full requests return contacts
+    assert "contacts" in details  # Full requests return contacts
 ```
 
 ## 📊 **Before/After Performance Comparison**
@@ -225,7 +238,7 @@ async def delete_tags(
 async def test_create_and_delete_tag_workflow(self):
     """Test creating and then deleting a tag (full workflow)"""
     # Creates tag via v1 API ✅
-    # Deletes tag via v2 API ✅  
+    # Deletes tag via v2 API ✅
     # Validates complete lifecycle ✅
 ```
 

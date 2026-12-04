@@ -33,24 +33,25 @@ class TestQueryExecutorAdvanced:
         cache.set = Mock()
         return cache
 
-
     @pytest.mark.asyncio
     async def test_execute_optimized_query_list_contacts(
         self, mock_api_client, mock_cache_manager
     ):
         """Test basic optimized query execution for contacts"""
-        filters = [{"field": "email", "operator": "EQUALS", "value": "test@example.com"}]
-        
+        filters = [
+            {"field": "email", "operator": "EQUALS", "value": "test@example.com"}
+        ]
+
         # Cache miss is already set in fixture
-        
+
         # Set up API response with matching data
         mock_api_client.get_contacts.return_value = {
             "contacts": [
-                {"id": 1, "email": "test@example.com"}, 
-                {"id": 2, "email": "test@example.com"}
+                {"id": 1, "email": "test@example.com"},
+                {"id": 2, "email": "test@example.com"},
             ]
         }
-        
+
         # Create query executor with mocked dependencies
         query_executor = QueryExecutor(mock_api_client, mock_cache_manager)
 
@@ -68,9 +69,9 @@ class TestQueryExecutorAdvanced:
     ):
         """Test optimized query for tags"""
         filters = [{"field": "name", "operator": "contains", "value": "VIP"}]
-        
+
         # Cache miss is already set in fixture
-        
+
         # Create query executor with mocked dependencies
         query_executor = QueryExecutor(mock_api_client, mock_cache_manager)
 
@@ -88,10 +89,10 @@ class TestQueryExecutorAdvanced:
     ):
         """Test optimized query with cache hit"""
         cached_data = [{"id": 1, "cached": True}]
-        
+
         # Set up cache mock to return cached data
         mock_cache_manager.get.return_value = cached_data
-        
+
         # Create query executor with mocked dependencies
         query_executor = QueryExecutor(mock_api_client, mock_cache_manager)
 
@@ -106,7 +107,7 @@ class TestQueryExecutorAdvanced:
     def test_generate_cache_key(self, mock_api_client, mock_cache_manager):
         """Test cache key generation"""
         filters = [{"field": "email", "operator": "=", "value": "test@example.com"}]
-        
+
         # Create query executor with mocked dependencies
         query_executor = QueryExecutor(mock_api_client, mock_cache_manager)
 

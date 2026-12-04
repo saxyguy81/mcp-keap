@@ -136,8 +136,8 @@ pytest tests/ --cov=src --cov-report=term-missing
 # Verify known contacts exist
 assert smhanan_count >= 10
 
-# Verify data structure 
-assert isinstance(contact['email_addresses'], list)
+# Verify data structure
+assert isinstance(contact["email_addresses"], list)
 
 # Verify database size
 assert 800 <= total_contacts <= 1200
