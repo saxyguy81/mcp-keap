@@ -369,13 +369,14 @@ class TestAPIEndpoints:
         contact_data = {"given_name": "Jane"}
         mock_response = {"id": 123, **contact_data}
 
-        with patch.object(client, "put", new_callable=AsyncMock) as mock_put:
-            mock_put.return_value = mock_response
+        # update_contact uses PATCH (Keap API standard); PUT is only a 405 fallback
+        with patch.object(client, "patch", new_callable=AsyncMock) as mock_patch:
+            mock_patch.return_value = mock_response
 
             result = await client.update_contact("123", contact_data)
 
             assert result == mock_response
-            mock_put.assert_called_once_with("/contacts/123", contact_data)
+            mock_patch.assert_called_once_with("/contacts/123", contact_data)
 
     @pytest.mark.asyncio
     async def test_update_contact_custom_field_success(self):

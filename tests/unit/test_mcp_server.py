@@ -51,15 +51,15 @@ class TestCollectionBasedTools:
     """Test collection-based tool registration."""
 
     def test_register_tools(self):
-        """Test that all 11 collection-based tools are registered with decorators."""
+        """Test that all collection-based tools are registered with decorators."""
         with patch("src.mcp.server.FastMCP") as mock_fastmcp:
             mock_mcp_instance = MagicMock()
             mock_fastmcp.return_value = mock_mcp_instance
 
             KeapMCPServer()
 
-            # With the new collection-based architecture, we have 13 tools
-            expected_tool_count = 13
+            # 13 collection-based tools plus delete_collection_contacts
+            expected_tool_count = 14
             assert mock_mcp_instance.tool.call_count == expected_tool_count
 
             # Verify the mcp instance was properly set up

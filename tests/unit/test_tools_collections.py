@@ -138,7 +138,8 @@ class TestListContacts:
 
         mock_api_client.get_contacts.assert_called_once()
         mock_collection_manager.create_collection.assert_called_once()
-        mock_api_client.close.assert_called_once()
+        # get_api_client() is a shared singleton: tools must not close it
+        mock_api_client.close.assert_not_called()
 
     @patch("src.mcp.tools_collections.get_api_client")
     @patch("src.mcp.tools_collections.get_collection_manager")
@@ -207,7 +208,8 @@ class TestListContacts:
         with pytest.raises(Exception, match="API Error"):
             await list_contacts(mock_context)
 
-        mock_api_client.close.assert_called_once()
+        # get_api_client() is a shared singleton: tools must not close it
+        mock_api_client.close.assert_not_called()
 
 
 class TestGetContactSchema:
@@ -238,7 +240,8 @@ class TestGetContactSchema:
         assert len(examples) > 0
         assert all("description" in ex and "filter" in ex for ex in examples[:3])
 
-        mock_api_client.close.assert_called_once()
+        # get_api_client() is a shared singleton: tools must not close it
+        mock_api_client.close.assert_not_called()
 
     @patch("src.mcp.tools_collections.get_api_client")
     async def test_get_contact_schema_no_contacts(
@@ -354,7 +357,8 @@ class TestCollectionDataAccess:
 
         # Should fetch details for each contact ID
         assert mock_api_client.get_contact.call_count == 3
-        mock_api_client.close.assert_called_once()
+        # get_api_client() is a shared singleton: tools must not close it
+        mock_api_client.close.assert_not_called()
 
     @patch("src.mcp.tools_collections.get_collection_manager")
     @patch("src.mcp.tools_collections.get_api_client")
@@ -446,8 +450,9 @@ class TestTagOperations:
         assert result[0]["name"] == "VIP"
         assert result[1]["name"] == "Customer"
 
-        mock_api_client.get_tags.assert_called_once_with(limit=200)
-        mock_api_client.close.assert_called_once()
+        mock_api_client.get_tags.assert_called_once_with(limit=1000)
+        # get_api_client() is a shared singleton: tools must not close it
+        mock_api_client.close.assert_not_called()
 
     @patch("src.mcp.tools_collections.get_api_client")
     async def test_get_tags_with_category(
@@ -490,7 +495,8 @@ class TestTagOperations:
 
         # Should call apply_tag_to_contact for each contact-tag combination
         assert mock_api_client.apply_tag_to_contact.call_count == 6
-        mock_api_client.close.assert_called_once()
+        # get_api_client() is a shared singleton: tools must not close it
+        mock_api_client.close.assert_not_called()
 
     @patch("src.mcp.tools_collections.get_collection_manager")
     @patch("src.mcp.tools_collections.get_api_client")

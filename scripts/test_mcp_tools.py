@@ -12,7 +12,7 @@ from pathlib import Path
 project_root = Path(__file__).parent.parent
 sys.path.insert(0, str(project_root))
 
-from src.mcp.server import KeapMCPServer
+from src.mcp.server import KeapMCPServer  # noqa: E402
 
 
 def test_mcp_tools():
@@ -44,7 +44,7 @@ def test_mcp_tools():
 
     try:
         # Create server instance
-        server = KeapMCPServer()
+        KeapMCPServer()
         print("✅ MCP Server instance created")
 
         # Try to access tools through FastMCP's registered methods
@@ -101,15 +101,15 @@ def test_tool_signatures():
     # Test some key tool signatures by importing the underlying functions
     try:
         from src.mcp.tools_collections import (
-            list_contacts,
-            get_contact_schema,
-            collection_union,
-            collection_intersect,
-            collection_diff,
-            get_collection_details,
-            get_tags,
-            modify_collection_tags,
-            get_api_diagnostics,
+            list_contacts,  # noqa: F401
+            get_contact_schema,  # noqa: F401
+            collection_union,  # noqa: F401
+            collection_intersect,  # noqa: F401
+            collection_diff,  # noqa: F401
+            get_collection_details,  # noqa: F401
+            get_tags,  # noqa: F401
+            modify_collection_tags,  # noqa: F401
+            get_api_diagnostics,  # noqa: F401
         )
 
         print("✅ All core tool functions can be imported")

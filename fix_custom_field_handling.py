@@ -282,7 +282,7 @@ def analyze_6fn_next_datetime_variations(
                 if "T" in value and "+" in value:
                     dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
                     parsed_datetimes.append((value, dt))
-            except:
+            except Exception:
                 continue
 
         if parsed_datetimes:
@@ -485,7 +485,7 @@ async def main():
         await demonstrate_name_based_api_usage(field_manager)
 
         # Create enhanced custom field functions
-        enhanced_functions = await create_enhanced_custom_field_functions()
+        await create_enhanced_custom_field_functions()
 
         # Final summary
         print("\n" + "=" * 70)

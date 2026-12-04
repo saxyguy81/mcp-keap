@@ -155,7 +155,6 @@ async def find_vsn_website_guests():
                 form_related_fields = []
                 for field in custom_fields:
                     content = str(field.get("content", "")).lower()
-                    field_name = field.get("field_name", "")
                     if content and any(
                         keyword in content
                         for keyword in [

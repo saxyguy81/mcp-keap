@@ -57,7 +57,6 @@ async def search_with_offset_pagination():
 
             # Search this batch
             for contact in contacts:
-                contact_id = contact.get("id")
                 given_name = contact.get("given_name", "").lower()
                 family_name = contact.get("family_name", "").lower()
                 email = contact.get("email", "").lower()

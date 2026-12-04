@@ -78,7 +78,6 @@ def search_for_scott_hanan(contacts):
     smhanan_email_matches = []
 
     for contact in contacts:
-        contact_id = contact.get("id")
         given_name = contact.get("given_name", "")
         family_name = contact.get("family_name", "")
         email = contact.get("email", "")
@@ -133,7 +132,6 @@ def search_for_6fn_in_custom_fields(contacts):
     """Search for 6FN in custom field names and values"""
     print("\n🔍 Searching for 6FN in custom fields...")
 
-    fn_field_names = set()
     fn_field_values = []
     contacts_with_6fn = []
 
@@ -141,7 +139,6 @@ def search_for_6fn_in_custom_fields(contacts):
         contact_id = contact.get("id")
         given_name = contact.get("given_name", "")
         family_name = contact.get("family_name", "")
-        email = contact.get("email", "")
         custom_fields = contact.get("custom_fields", [])
 
         contact_has_6fn = False

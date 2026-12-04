@@ -22,7 +22,7 @@ except ImportError:
 script_dir = os.path.dirname(os.path.abspath(__file__))
 os.chdir(script_dir)
 
-from src.mcp.server import KeapMCPServer
+from src.mcp.server import KeapMCPServer  # noqa: E402
 
 
 def setup_logging(log_level: str = "INFO", log_file: str = None):

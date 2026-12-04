@@ -20,7 +20,10 @@ class Context:
     pass
 
 
-from src.mcp.tools_collections import list_contacts, get_collection_details
+from src.mcp.tools_collections import (  # noqa: E402
+    list_contacts,
+    get_collection_details,
+)
 
 
 async def find_vsn_form_submissions():
@@ -173,7 +176,6 @@ async def find_vsn_form_submissions():
                 form_fields = []
                 for field in custom_fields:
                     content = str(field.get("content", "")).lower()
-                    field_name = field.get("field_name", "")
                     if content and any(
                         keyword in content
                         for keyword in [

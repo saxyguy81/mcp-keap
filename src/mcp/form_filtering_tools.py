@@ -177,7 +177,7 @@ async def find_form_submissions(
                 results["contacts_found"] = tag_union["count"]
             else:
                 # Single tag collection
-                api_client = get_api_client()
+                get_api_client()
                 try:
                     # Get count from the collection
                     details = await get_collection_details(

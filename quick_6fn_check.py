@@ -102,7 +102,6 @@ async def sample_contact_deep_dive():
             for field in custom_fields:
                 field_id = field.get("id")
                 field_content = field.get("content")
-                field_type = field.get("type", "unknown")
 
                 # Check if field has data
                 if field_content is not None and str(field_content).strip():

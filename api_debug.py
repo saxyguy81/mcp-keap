@@ -116,7 +116,6 @@ async def debug_api_search():
                 # Look for 6FN in field names or values
                 fn_fields = []
                 for field in custom_fields:
-                    field_id = field.get("id")
                     content = str(field.get("content", "")).lower()
 
                     if "6fn" in content or "sixfn" in content or "figure" in content:
