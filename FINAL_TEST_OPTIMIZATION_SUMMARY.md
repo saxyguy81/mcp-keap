@@ -92,10 +92,12 @@ PASSED ✅
 **1. Count-Only Operations**:
 ```python
 # BEFORE: Full data fetching for performance tests
-await get_collection_details(context, collection_id, fields=["id", "given_name", "family_name"])
+await get_collection_details(
+    context, collection_id, fields=["id", "given_name", "family_name"]
+)
 # 50+ individual API calls
 
-# AFTER: Optimized count-only operations  
+# AFTER: Optimized count-only operations
 await get_collection_details(context, collection_id, count_only=True)
 # Single count operation
 ```
@@ -103,16 +105,22 @@ await get_collection_details(context, collection_id, count_only=True)
 **2. Reduced Collection Sizes**:
 ```python
 # BEFORE: Large collections for thorough testing
-limit=50  # Too many API calls for performance tests
+limit = 50  # Too many API calls for performance tests
 
 # AFTER: Optimized smaller collections
-limit=10  # Sufficient for testing, much faster
+limit = 10  # Sufficient for testing, much faster
 ```
 
 **3. Smart Field Testing**:
 ```python
 # BEFORE: 5 field scenarios × N contacts
-field_scenarios = [["id"], ["id", "given_name"], ["id", "email"], ["id", "family_name"], ["id", "given_name", "family_name"]]
+field_scenarios = [
+    ["id"],
+    ["id", "given_name"],
+    ["id", "email"],
+    ["id", "family_name"],
+    ["id", "given_name", "family_name"],
+]
 
 # AFTER: 3 optimized scenarios
 field_scenarios = [["id"], ["id", "given_name"], ["id", "given_name", "family_name"]]

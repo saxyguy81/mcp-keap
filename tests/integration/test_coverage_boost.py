@@ -7,7 +7,7 @@ from src.mcp.tools_collections import (
     _validate_field_value,
     _convert_datetime_value,
     _normalize_datetime_value,
-    _is_datetime_field
+    _is_datetime_field,
 )
 
 
@@ -21,7 +21,7 @@ class TestCoverageBoost:
         result = await _validate_field_value("given_name", None)
         assert result["valid"]  # No specific validation configured for this field
         assert isinstance(result["errors"], list)
-        
+
         # Test with empty string
         result = await _validate_field_value("given_name", "")
         assert result["valid"]  # No specific validation configured
@@ -33,8 +33,8 @@ class TestCoverageBoost:
         result = await _validate_field_value("given_name", 12345)
         assert result["valid"]  # No type validation configured for this field
         assert isinstance(result["errors"], list)
-        
-        # Test phone validation 
+
+        # Test phone validation
         result = await _validate_field_value("phone", "123")
         assert result["valid"]  # No specific validation configured
         assert isinstance(result["errors"], list)
@@ -44,7 +44,7 @@ class TestCoverageBoost:
         # Test date_only field with ISO datetime
         result = _normalize_datetime_value("2024-01-01T12:00:00Z", "birthday")
         assert result == "2024-01-01"
-        
+
         # Test date_only field with invalid format
         result = _normalize_datetime_value("invalid-date", "birthday")
         assert result == "invalid-date"  # Should pass through on error
@@ -55,7 +55,7 @@ class TestCoverageBoost:
         assert _is_datetime_field("appointment_date")
         assert _is_datetime_field("created_date")
         assert _is_datetime_field("birthday")
-        
+
         # Test non-datetime fields
         assert not _is_datetime_field("contact_name")
         assert not _is_datetime_field("tag_list")
@@ -69,7 +69,7 @@ class TestCoverageBoost:
             assert False, "Should require timezone"
         except ValueError as e:
             assert "timezone" in str(e).lower()
-        
+
         # Test future validation
         try:
             _convert_datetime_value("2020-01-01T12:00:00Z", "appointment_date")
@@ -82,11 +82,11 @@ class TestCoverageBoost:
         # Test None value
         result = _normalize_datetime_value(None)
         assert result is None
-        
+
         # Test empty string
         result = _normalize_datetime_value("")
         assert result == ""
-        
+
         # Test date_only field without field_name
         result = _normalize_datetime_value("2024-01-01T12:00:00Z")
         assert result == "2024-01-01T12:00:00Z"  # No conversion without field_name
@@ -98,7 +98,7 @@ class TestCoverageBoost:
         result = await _validate_field_value("created_date", "not-a-date")
         assert not result["valid"]
         assert len(result["errors"]) > 0
-        
+
         # Test valid datetime field
         result = await _validate_field_value("created_date", "2024-01-01T12:00:00Z")
         # Might pass or fail depending on constraints, but should not crash
@@ -110,15 +110,15 @@ class TestCoverageBoost:
         # Test field not in mappings (should pass validation)
         result = await _validate_field_value("unknown_field", "any_value")
         assert result["valid"]
-        
+
         # Test None value for non-required field
         result = await _validate_field_value("family_name", None)
         assert result["valid"]  # family_name is not required
-        
+
         # Test valid email
         result = await _validate_field_value("email", "valid@email.com")
         assert result["valid"]
-        
+
         # Test valid phone with formatting
         result = await _validate_field_value("phone", "+1-555-123-4567")
         assert result["valid"]

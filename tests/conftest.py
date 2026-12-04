@@ -436,27 +436,27 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "mock_friendly: mark test as able to run with mock data"
     )
-    
+
     # Suppress blake2 hash algorithm errors
     import hashlib
     import logging
-    
+
     # Disable logging for the root logger during hashlib initialization
     root_logger = logging.getLogger()
     original_level = root_logger.level
     root_logger.setLevel(logging.CRITICAL)
-    
+
     try:
         # Try to access blake2 algorithms to trigger any errors early
-        hashlib.new('blake2b')
+        hashlib.new("blake2b")
     except (ValueError, TypeError):
         pass
-    
+
     try:
-        hashlib.new('blake2s')
+        hashlib.new("blake2s")
     except (ValueError, TypeError):
         pass
-    
+
     # Restore original logging level
     root_logger.setLevel(original_level)
 

@@ -319,7 +319,14 @@ class TestAPIEndpoints:
             result = await client.get_contacts(limit=50, offset=10)
 
             assert result == mock_data
-            mock_get.assert_called_once_with("/contacts", {"limit": 50, "offset": 10, "optional_properties": "custom_fields,tag_ids"})
+            mock_get.assert_called_once_with(
+                "/contacts",
+                {
+                    "limit": 50,
+                    "offset": 10,
+                    "optional_properties": "custom_fields,tag_ids",
+                },
+            )
 
     @pytest.mark.asyncio
     async def test_get_contact(self):
@@ -334,7 +341,9 @@ class TestAPIEndpoints:
             result = await client.get_contact("123")
 
             assert result == mock_data
-            mock_get.assert_called_once_with("/contacts/123", {"optional_properties": "custom_fields,tag_ids"})
+            mock_get.assert_called_once_with(
+                "/contacts/123", {"optional_properties": "custom_fields,tag_ids"}
+            )
 
     @pytest.mark.asyncio
     async def test_create_contact(self):
@@ -752,22 +761,29 @@ class TestTagOperations:
         mock_result = {"success": True}
 
         # Mock the _make_request method to simulate PUT failure and POST success
-        with patch.object(client, "_make_request", new_callable=AsyncMock) as mock_request:
+        with patch.object(
+            client, "_make_request", new_callable=AsyncMock
+        ) as mock_request:
             # First call (PUT) fails, second call (POST) succeeds
             mock_request.side_effect = [
                 Exception("405 Method Not Allowed"),  # PUT fails
-                mock_result  # POST succeeds
+                mock_result,  # POST succeeds
             ]
-            
+
             with patch.object(client, "post", new_callable=AsyncMock) as mock_post:
                 mock_post.return_value = mock_result
 
                 result = await client.apply_tag_to_contact("123", "456")
 
                 # Should return new format with method info
-                expected_result = {"contact_id": "123", "tag_id": 456, "applied": True, "method": "POST_tagIds"}
+                expected_result = {
+                    "contact_id": "123",
+                    "tag_id": 456,
+                    "applied": True,
+                    "method": "POST_tagIds",
+                }
                 assert result == expected_result
-                
+
                 # Should try POST with tagIds format
                 mock_post.assert_called_with("/contacts/123/tags", {"tagIds": [456]})
 

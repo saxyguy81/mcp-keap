@@ -91,10 +91,12 @@ Empty collections occur naturally in real usage:
 ### **3. Collection Operations**
 ```python
 # These should all work correctly now:
-empty_collection = await list_contacts(filters=[{"field": "email", "value": "nonexistent@test.com"}])
+empty_collection = await list_contacts(
+    filters=[{"field": "email", "value": "nonexistent@test.com"}]
+)
 assert empty_collection["count"] == 0  # ✅ Works
 
-union_result = await collection_union([empty_id_1, empty_id_2])  
+union_result = await collection_union([empty_id_1, empty_id_2])
 assert union_result["count"] == 0  # ✅ Works
 
 details = await get_collection_details(empty_id, count_only=True)

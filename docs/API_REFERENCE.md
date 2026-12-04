@@ -88,10 +88,8 @@ Universal contact search that returns a collection ID for further operations.
 # Python list format (direct API calls)
 result = await list_contacts(
     context=context,
-    filters=[
-        {"field": "given_name", "operator": "equals", "value": "Scott"}
-    ],
-    limit=50
+    filters=[{"field": "given_name", "operator": "equals", "value": "Scott"}],
+    limit=50,
 )
 # Returns: {"collection_id": "contacts_abc123", "count": 11}
 
@@ -99,36 +97,38 @@ result = await list_contacts(
 result = await list_contacts(
     context=context,
     filters='[{"field": "given_name", "operator": "equals", "value": "Scott"}]',
-    limit=50
+    limit=50,
 )
 # Returns same result as above
 
 # Search by custom field name (preferred)
 result = await list_contacts(
     context=context,
-    filters=[
-        {"field": "6FN Next Date/Time", "operator": "is_not_null", "value": ""}
-    ]
+    filters=[{"field": "6FN Next Date/Time", "operator": "is_not_null", "value": ""}],
 )
 
 # Search by explicit field ID
 result = await list_contacts(
     context=context,
     filters=[
-        {"field_id": "239", "operator": "equals", "value": "2025-06-20T18:30:00.000+0000"}
-    ]
+        {
+            "field_id": "239",
+            "operator": "equals",
+            "value": "2025-06-20T18:30:00.000+0000",
+        }
+    ],
 )
 
 # Complex multi-criteria search (JSON string format)
 result = await list_contacts(
     context=context,
-    filters='[{"field": "email", "operator": "contains", "value": "@company.com"}, {"field": "tags", "operator": "contains", "value": "VIP"}]'
+    filters='[{"field": "email", "operator": "contains", "value": "@company.com"}, {"field": "tags", "operator": "contains", "value": "VIP"}]',
 )
 
 # Default limit gets 1000 contacts (API maximum)
 result = await list_contacts(
     context=context,
-    filters=[{"field": "email", "operator": "contains", "value": "@gmail.com"}]
+    filters=[{"field": "email", "operator": "contains", "value": "@gmail.com"}],
 )
 # Returns up to 1000 contacts by default
 ```
@@ -172,8 +172,8 @@ Get available fields, custom fields, and usage patterns.
 schema = await get_contact_schema(context=context)
 
 # Find custom fields
-for field in schema['custom_fields']:
-    if '6fn' in field['name'].lower():
+for field in schema["custom_fields"]:
+    if "6fn" in field["name"].lower():
         print(f"Field: {field['name']} -> {field['usage']['preferred']}")
 ```
 
@@ -194,13 +194,18 @@ Combine two collections (A ∪ B).
 
 ```python
 # Find all VIP OR company contacts
-vip_result = await list_contacts(context, filters=[{"field": "tags", "operator": "contains", "value": "VIP"}])
-company_result = await list_contacts(context, filters=[{"field": "email", "operator": "contains", "value": "@company.com"}])
+vip_result = await list_contacts(
+    context, filters=[{"field": "tags", "operator": "contains", "value": "VIP"}]
+)
+company_result = await list_contacts(
+    context,
+    filters=[{"field": "email", "operator": "contains", "value": "@company.com"}],
+)
 
 union_result = await collection_union(
     context=context,
-    collection_a=vip_result['collection_id'],
-    collection_b=company_result['collection_id']
+    collection_a=vip_result["collection_id"],
+    collection_b=company_result["collection_id"],
 )
 # Returns: {"collection_id": "contacts_union_xyz", "count": 150}
 ```
@@ -224,8 +229,8 @@ Find contacts in both collections (A ∩ B).
 # Find VIP company contacts (both VIP AND company)
 intersection_result = await collection_intersect(
     context=context,
-    collection_a=vip_result['collection_id'],
-    collection_b=company_result['collection_id']
+    collection_a=vip_result["collection_id"],
+    collection_b=company_result["collection_id"],
 )
 # Returns: {"collection_id": "contacts_intersect_xyz", "count": 12}
 ```
@@ -249,8 +254,8 @@ Find contacts in first but not second collection (A - B).
 # Find company contacts who are NOT VIP
 diff_result = await collection_diff(
     context=context,
-    collection_a=company_result['collection_id'],
-    collection_b=vip_result['collection_id']
+    collection_a=company_result["collection_id"],
+    collection_b=vip_result["collection_id"],
 )
 # Returns: {"collection_id": "contacts_diff_xyz", "count": 138}
 ```
@@ -271,10 +276,7 @@ Get collection size without fetching contact data.
 
 ```python
 # Get count efficiently
-count_result = await collection_count(
-    context=context,
-    collection_id="contacts_abc123"
-)
+count_result = await collection_count(context=context, collection_id="contacts_abc123")
 # Returns: {"collection_id": "contacts_abc123", "count": 150}
 ```
 
@@ -301,7 +303,7 @@ details = await get_collection_details(
     context=context,
     collection_id="contacts_abc123",
     fields=["id", "given_name", "family_name", "email", "6FN Next Date/Time"],
-    limit=50
+    limit=50,
 )
 # Returns: {"count": 50, "contacts": [...], "collection_id": "contacts_abc123"}
 ```
@@ -322,10 +324,7 @@ Get raw contact ID list from collection.
 
 ```python
 # Get just the contact IDs
-ids_result = await get_collection_ids(
-    context=context,
-    collection_id="contacts_abc123"
-)
+ids_result = await get_collection_ids(context=context, collection_id="contacts_abc123")
 # Returns: {"collection_id": "contacts_abc123", "contact_ids": [123, 456, 789]}
 ```
 
@@ -358,7 +357,7 @@ tags = await get_tags(context=context, include_categories=True)
 # Get filtered tags
 customer_tags = await get_tags(
     context=context,
-    filters=[{"field": "name", "operator": "contains", "value": "customer"}]
+    filters=[{"field": "name", "operator": "contains", "value": "customer"}],
 )
 ```
 
@@ -385,7 +384,7 @@ tag_result = await apply_tags_to_collection(
     context=context,
     collection_id="contacts_abc123",
     tag_ids=[456, 789],
-    operation="add"
+    operation="add",
 )
 ```
 
@@ -417,35 +416,34 @@ diagnostics = await get_api_diagnostics(context=context)
 # 1. Search for company contacts
 company_contacts = await list_contacts(
     context=context,
-    filters=[{"field": "email", "operator": "contains", "value": "@company.com"}]
+    filters=[{"field": "email", "operator": "contains", "value": "@company.com"}],
 )
 
-# 2. Search for VIP contacts  
+# 2. Search for VIP contacts
 vip_contacts = await list_contacts(
-    context=context,
-    filters=[{"field": "tags", "operator": "contains", "value": "VIP"}]
+    context=context, filters=[{"field": "tags", "operator": "contains", "value": "VIP"}]
 )
 
 # 3. Find intersection (VIP company contacts)
 vip_company = await collection_intersect(
     context=context,
-    collection_a=company_contacts['collection_id'],
-    collection_b=vip_contacts['collection_id']
+    collection_a=company_contacts["collection_id"],
+    collection_b=vip_contacts["collection_id"],
 )
 
 # 4. Add "Premium" tag to all VIP company contacts
 await apply_tags_to_collection(
     context=context,
-    collection_id=vip_company['collection_id'],
+    collection_id=vip_company["collection_id"],
     tag_ids=[999],  # "Premium" tag ID
-    operation="add"
+    operation="add",
 )
 
 # 5. Get detailed contact information
 details = await get_collection_details(
     context=context,
-    collection_id=vip_company['collection_id'],
-    fields=["id", "given_name", "family_name", "email", "tags"]
+    collection_id=vip_company["collection_id"],
+    fields=["id", "given_name", "family_name", "email", "tags"],
 )
 
 print(f"Tagged {details['count']} VIP company contacts")
@@ -460,22 +458,28 @@ schema = await get_contact_schema(context=context)
 # 2. Find contacts with specific custom field data
 contacts_with_6fn = await list_contacts(
     context=context,
-    filters=[{"field": "6FN Next Date/Time", "operator": "is_not_null", "value": ""}]
+    filters=[{"field": "6FN Next Date/Time", "operator": "is_not_null", "value": ""}],
 )
 
 # 3. Get detailed data including custom fields
 details = await get_collection_details(
     context=context,
-    collection_id=contacts_with_6fn['collection_id'],
-    fields=["id", "given_name", "family_name", "6FN Next Date/Time", "6FN Next Event Category A-B"]
+    collection_id=contacts_with_6fn["collection_id"],
+    fields=[
+        "id",
+        "given_name",
+        "family_name",
+        "6FN Next Date/Time",
+        "6FN Next Event Category A-B",
+    ],
 )
 
 # 4. Analyze the data
-for contact in details['contacts']:
+for contact in details["contacts"]:
     name = f"{contact['given_name']} {contact['family_name']}"
     # Custom fields are automatically resolved to names in the response
-    datetime_value = contact.get('6FN Next Date/Time')
-    category = contact.get('6FN Next Event Category A-B')
+    datetime_value = contact.get("6FN Next Date/Time")
+    category = contact.get("6FN Next Event Category A-B")
     print(f"{name}: {datetime_value} ({category})")
 ```
 
@@ -530,12 +534,16 @@ for contact in details['contacts']:
 ```python
 # ✅ Good: Chain operations on collections
 search_result = await list_contacts(context, filters=filters)
-filtered_result = await collection_intersect(context, search_result['collection_id'], other_collection)
-details = await get_collection_details(context, filtered_result['collection_id'])
+filtered_result = await collection_intersect(
+    context, search_result["collection_id"], other_collection
+)
+details = await get_collection_details(context, filtered_result["collection_id"])
 
 # ❌ Avoid: Multiple separate searches
 for email in emails:
-    contacts = await list_contacts(context, filters=[{"field": "email", "operator": "equals", "value": email}])
+    contacts = await list_contacts(
+        context, filters=[{"field": "email", "operator": "equals", "value": email}]
+    )
 ```
 
 ### 2. Use Field Names for Readability
@@ -556,11 +564,13 @@ for email in emails:
 ```python
 # ✅ Good: Get schema once and reuse
 schema = await get_contact_schema(context)
-available_fields = {field['name']: field['id'] for field in schema['custom_fields']}
+available_fields = {field["name"]: field["id"] for field in schema["custom_fields"]}
 
 # Use the schema to build dynamic filters
 if "6FN Next Date/Time" in available_fields:
-    filters.append({"field": "6FN Next Date/Time", "operator": "is_not_null", "value": ""})
+    filters.append(
+        {"field": "6FN Next Date/Time", "operator": "is_not_null", "value": ""}
+    )
 ```
 
 ### 4. Optimize Data Fetching
@@ -570,16 +580,13 @@ if "6FN Next Date/Time" in available_fields:
 details = await get_collection_details(
     context=context,
     collection_id=collection_id,
-    fields=["id", "given_name", "family_name", "email"]  # Only what you need
+    fields=["id", "given_name", "family_name", "email"],  # Only what you need
 )
 
 # ✅ Good: Use pagination for large datasets
 for offset in range(0, total_count, 200):
     batch = await get_collection_details(
-        context=context,
-        collection_id=collection_id,
-        limit=200,
-        offset=offset
+        context=context, collection_id=collection_id, limit=200, offset=offset
     )
 ```
 
@@ -608,7 +615,7 @@ except Exception as e:
 
 # Use get_contact_schema to verify available field names:
 schema = await get_contact_schema(context)
-available_custom_fields = [field['name'] for field in schema['custom_fields']]
+available_custom_fields = [field["name"] for field in schema["custom_fields"]]
 print("Available custom fields:", available_custom_fields)
 ```
 
