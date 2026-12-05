@@ -82,36 +82,43 @@ For finding contacts who filled out 'VSN Website guest registration' on 6/10/25:
 ```python
 async def find_vsn_form_submissions():
     """Find contacts who submitted VSN website guest registration forms."""
-    
+
     # 1. Search for VSN-related tags
     vsn_tags = await get_tags(
         filters=[{"field": "name", "operator": "contains", "value": "VSN"}]
     )
-    
+
     # 2. Get contacts created around 6/10/25
     date_contacts = await list_contacts(
         filters=[
-            {"field": "date_created", "operator": "after", "value": "2025-06-09T00:00:00Z"},
-            {"field": "date_created", "operator": "before", "value": "2025-06-12T23:59:59Z"}
+            {
+                "field": "date_created",
+                "operator": "after",
+                "value": "2025-06-09T00:00:00Z",
+            },
+            {
+                "field": "date_created",
+                "operator": "before",
+                "value": "2025-06-12T23:59:59Z",
+            },
         ]
     )
-    
+
     # 3. Find contacts with VSN tags in that timeframe
     if vsn_tags["count"] > 0:
         vsn_tag_ids = [tag["id"] for tag in vsn_tags["tags"]]
-        
+
         vsn_contacts = await list_contacts(
             filters=[{"field": "tag_id", "operator": "in", "value": vsn_tag_ids}]
         )
-        
+
         # 4. Get intersection of date and tag filters
-        form_submissions = await collection_intersect([
-            date_contacts["collection_id"],
-            vsn_contacts["collection_id"]
-        ])
-        
+        form_submissions = await collection_intersect(
+            [date_contacts["collection_id"], vsn_contacts["collection_id"]]
+        )
+
         return form_submissions
-    
+
     return date_contacts
 ```
 

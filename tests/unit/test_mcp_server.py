@@ -51,15 +51,15 @@ class TestCollectionBasedTools:
     """Test collection-based tool registration."""
 
     def test_register_tools(self):
-        """Test that all 11 collection-based tools are registered with decorators."""
+        """Test that all collection-based tools are registered with decorators."""
         with patch("src.mcp.server.FastMCP") as mock_fastmcp:
             mock_mcp_instance = MagicMock()
             mock_fastmcp.return_value = mock_mcp_instance
 
             KeapMCPServer()
 
-            # With the new collection-based architecture, we have 13 tools
-            expected_tool_count = 13
+            # 13 collection-based tools plus delete_collection_contacts
+            expected_tool_count = 14
             assert mock_mcp_instance.tool.call_count == expected_tool_count
 
             # Verify the mcp instance was properly set up
@@ -69,7 +69,9 @@ class TestCollectionBasedTools:
         """Test that list_tools returns the correct collection-based tool set."""
         with patch("src.mcp.server.FastMCP") as mock_fastmcp:
             mock_mcp_instance = MagicMock()
-            mock_mcp_instance.get_tools.side_effect = AttributeError("No get_tools method")
+            mock_mcp_instance.get_tools.side_effect = AttributeError(
+                "No get_tools method"
+            )
             mock_fastmcp.return_value = mock_mcp_instance
 
             server = KeapMCPServer()
@@ -82,7 +84,7 @@ class TestCollectionBasedTools:
                 "get_contact_schema",
                 # Collection Operations (3 tools)
                 "collection_union",
-                "collection_intersect", 
+                "collection_intersect",
                 "collection_diff",
                 "collection_count",
                 # Collection Data Access (2 tools)
@@ -105,7 +107,7 @@ class TestCollectionBasedTools:
             mock_tools = {
                 "list_contacts": MagicMock(),
                 "get_contact_schema": MagicMock(),
-                "collection_union": MagicMock()
+                "collection_union": MagicMock(),
             }
             mock_mcp_instance.get_tools.return_value = mock_tools
             mock_fastmcp.return_value = mock_mcp_instance
@@ -352,7 +354,6 @@ class TestServerIntegration:
 
         except ImportError as e:
             pytest.fail(f"Import error: {e}")
-
 
 
 class TestErrorHandling:

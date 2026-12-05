@@ -160,8 +160,10 @@ async def modify_contact_fields(
 - **Example**: 
   ```python
   await modify_contact_fields(
-      context, collection_id, "Lead Score",
-      {"12345": 85, "12346": 45, "12347": None}  # Different per contact
+      context,
+      collection_id,
+      "Lead Score",
+      {"12345": 85, "12346": 45, "12347": None},  # Different per contact
   )
   ```
 
@@ -223,7 +225,7 @@ union = await collection_union(context, [col1, col2, col3])
 ```python
 # Before: Separate tools for different data needs
 details = await get_collection_details(context, collection_id)
-count = await collection_count(context, collection_id) 
+count = await collection_count(context, collection_id)
 ids = await get_collection_ids(context, collection_id)
 
 # After: One tool with options
@@ -239,8 +241,10 @@ await update_contact_custom_field_by_name(context, "12345", "Lead Score", 85)
 
 # After: Batch updates with auto field detection
 await modify_collection_fields(
-    context, collection_id, "Lead Score",
-    {"12345": 85, "12346": 45}  # Multiple contacts at once
+    context,
+    collection_id,
+    "Lead Score",
+    {"12345": 85, "12346": 45},  # Multiple contacts at once
 )
 ```
 

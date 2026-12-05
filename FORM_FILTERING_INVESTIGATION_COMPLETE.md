@@ -47,7 +47,7 @@ date_range = "2025-06-09 to 2025-06-12"
 
 # Create collections and intersect
 date_collection = list_contacts(date_filter)
-vsn_collection = list_contacts(tag_filter) 
+vsn_collection = list_contacts(tag_filter)
 results = collection_intersect([date_collection, vsn_collection])
 ```
 

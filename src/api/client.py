@@ -417,12 +417,16 @@ class KeapApiService:
 
     # Contact Methods
     async def get_contacts(
-        self, limit: int = 200, offset: int = 0, include_custom_fields: bool = True, 
-        include_tags: bool = True, **filters
+        self,
+        limit: int = 200,
+        offset: int = 0,
+        include_custom_fields: bool = True,
+        include_tags: bool = True,
+        **filters,
     ) -> Dict[str, Any]:
         """Get contacts with optional filters"""
         params = {"limit": limit, "offset": offset}
-        
+
         # Build optional_properties for efficient data fetching
         if "optional_properties" not in filters:
             optional_props = []
@@ -430,22 +434,26 @@ class KeapApiService:
                 optional_props.append("custom_fields")
             if include_tags:
                 optional_props.append("tag_ids")
-            
+
             if optional_props:
                 params["optional_properties"] = ",".join(optional_props)
-        
+
         params.update(filters)
         return await self.get("/contacts", params)
 
-    async def get_contact(self, contact_id: str, include_custom_fields: bool = True, 
-                         include_tags: bool = True) -> Dict[str, Any]:
+    async def get_contact(
+        self,
+        contact_id: str,
+        include_custom_fields: bool = True,
+        include_tags: bool = True,
+    ) -> Dict[str, Any]:
         """Get a specific contact by ID"""
         optional_props = []
         if include_custom_fields:
             optional_props.append("custom_fields")
         if include_tags:
             optional_props.append("tag_ids")
-        
+
         if optional_props:
             params = {"optional_properties": ",".join(optional_props)}
             return await self.get(f"/contacts/{contact_id}", params)
@@ -466,11 +474,15 @@ class KeapApiService:
         except Exception as e:
             # If PATCH fails with 405, try PUT as fallback
             if "405" in str(e) or "Method Not Allowed" in str(e):
-                logger.warning(f"PATCH method not allowed for contact update, trying PUT fallback: {e}")
+                logger.warning(
+                    f"PATCH method not allowed for contact update, trying PUT fallback: {e}"
+                )
                 try:
                     return await self.put(f"/contacts/{contact_id}", contact_data)
                 except Exception as put_error:
-                    logger.error(f"Both PATCH and PUT methods failed for contact update: {put_error}")
+                    logger.error(
+                        f"Both PATCH and PUT methods failed for contact update: {put_error}"
+                    )
                     raise put_error
             else:
                 raise e
@@ -514,21 +526,17 @@ class KeapApiService:
         try:
             # Use DELETE method to remove the contact
             await self.delete(f"/contacts/{contact_id}")
-            
+
             # Keap API may return empty response for successful deletion
             return {
                 "success": True,
                 "contact_id": contact_id,
-                "message": "Contact deleted successfully"
+                "message": "Contact deleted successfully",
             }
-            
+
         except Exception as e:
             logger.error(f"Error deleting contact {contact_id}: {e}")
-            return {
-                "success": False,
-                "contact_id": contact_id,
-                "error": str(e)
-            }
+            return {"success": False, "contact_id": contact_id, "error": str(e)}
 
     # Tag Methods
     async def get_tags(self, limit: int = 1000, offset: int = 0) -> Dict[str, Any]:
@@ -565,13 +573,13 @@ class KeapApiService:
 
     async def delete_tag(self, tag_id: str) -> Dict[str, Any]:
         """Delete a tag from the system.
-        
+
         Args:
             tag_id: The ID of the tag to delete
-            
+
         Returns:
             Dict with deletion status
-            
+
         Note:
             Tag deletion may require specific API permissions or scopes.
             If this fails with 405 Method Not Allowed, it indicates either:
@@ -593,7 +601,7 @@ class KeapApiService:
                         # Try v2 API with explicit URL
                         v2_url = self.base_url.replace("/v1", "/v2")
                         original_session_base = self.session.base_url
-                        
+
                         # Create temporary session with v2 base URL
                         try:
                             self.session.base_url = v2_url
@@ -601,10 +609,10 @@ class KeapApiService:
                         finally:
                             # Restore original base URL
                             self.session.base_url = original_session_base
-                    
+
                     # v2 API returns 204 No Content, so create a success response
                     return {"id": int(tag_id), "deleted": True, "api_version": "v2"}
-                    
+
                 except Exception as v2_error:
                     # Both v1 and v2 failed
                     raise RuntimeError(
@@ -626,49 +634,82 @@ class KeapApiService:
         else:
             # Use v1 individual endpoint - try multiple payload formats
             tag_id_int = int(tag_id)
-            
+
             # Format 1: Direct PUT to tags endpoint (most reliable)
             try:
-                response = await self._make_request("PUT", f"/contacts/{contact_id}/tags/{tag_id_int}")
-                return {"contact_id": contact_id, "tag_id": tag_id_int, "applied": True, "method": "PUT"}
+                response = await self._make_request(
+                    "PUT", f"/contacts/{contact_id}/tags/{tag_id_int}"
+                )
+                return {
+                    "contact_id": contact_id,
+                    "tag_id": tag_id_int,
+                    "applied": True,
+                    "method": "PUT",
+                }
             except Exception as e1:
                 logger.debug(f"PUT method failed: {e1}")
-            
+
             # Format 2: POST with tagIds array (common batch format)
             try:
-                response = await self.post(f"/contacts/{contact_id}/tags", {"tagIds": [tag_id_int]})
-                return {"contact_id": contact_id, "tag_id": tag_id_int, "applied": True, "method": "POST_tagIds"}
+                response = await self.post(
+                    f"/contacts/{contact_id}/tags", {"tagIds": [tag_id_int]}
+                )
+                return {
+                    "contact_id": contact_id,
+                    "tag_id": tag_id_int,
+                    "applied": True,
+                    "method": "POST_tagIds",
+                }
             except Exception as e2:
                 logger.debug(f"POST tagIds method failed: {e2}")
-            
+
             # Format 3: POST with simple tag_id
             try:
-                response = await self.post(f"/contacts/{contact_id}/tags", {"tag_id": tag_id_int})
-                return {"contact_id": contact_id, "tag_id": tag_id_int, "applied": True, "method": "POST_tag_id"}
+                response = await self.post(
+                    f"/contacts/{contact_id}/tags", {"tag_id": tag_id_int}
+                )
+                return {
+                    "contact_id": contact_id,
+                    "tag_id": tag_id_int,
+                    "applied": True,
+                    "method": "POST_tag_id",
+                }
             except Exception as e3:
                 logger.debug(f"POST tag_id method failed: {e3}")
-            
+
             # Format 4: POST with id field
             try:
-                response = await self.post(f"/contacts/{contact_id}/tags", {"id": tag_id_int})
-                return {"contact_id": contact_id, "tag_id": tag_id_int, "applied": True, "method": "POST_id"}
+                response = await self.post(
+                    f"/contacts/{contact_id}/tags", {"id": tag_id_int}
+                )
+                return {
+                    "contact_id": contact_id,
+                    "tag_id": tag_id_int,
+                    "applied": True,
+                    "method": "POST_id",
+                }
             except Exception as e4:
                 logger.debug(f"POST id method failed: {e4}")
-            
+
             # Format 5: POST to specific tag endpoint (direct assignment)
             try:
                 await self.post(f"/contacts/{contact_id}/tags/{tag_id_int}", {})
-                return {"contact_id": contact_id, "tag_id": tag_id_int, "applied": True, "method": "POST_direct"}
+                return {
+                    "contact_id": contact_id,
+                    "tag_id": tag_id_int,
+                    "applied": True,
+                    "method": "POST_direct",
+                }
             except Exception as e5:
                 logger.debug(f"POST direct method failed: {e5}")
-            
+
             # If all methods fail, raise the most informative error
             errors = {
-                "PUT": locals().get('e1', 'Not attempted'),
-                "POST_tagIds": locals().get('e2', 'Not attempted'),
-                "POST_tag_id": locals().get('e3', 'Not attempted'), 
-                "POST_id": locals().get('e4', 'Not attempted'),
-                "POST_direct": locals().get('e5', 'Not attempted')
+                "PUT": locals().get("e1", "Not attempted"),
+                "POST_tagIds": locals().get("e2", "Not attempted"),
+                "POST_tag_id": locals().get("e3", "Not attempted"),
+                "POST_id": locals().get("e4", "Not attempted"),
+                "POST_direct": locals().get("e5", "Not attempted"),
             }
             raise RuntimeError(
                 f"Failed to apply tag {tag_id} to contact {contact_id}. "

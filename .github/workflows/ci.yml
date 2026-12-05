@@ -6,9 +6,11 @@ on:
   pull_request:
     branches: [ main, develop ]
 
+# Our own runner on t2 (fleet#7531: no saxyguy81 workflow uses GitHub-hosted runners).
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     name: Lint Code
     
     steps:
@@ -42,7 +44,8 @@ jobs:
         ruff format --check .
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     strategy:
       matrix:
         python-version: ['3.10', '3.11']
@@ -93,7 +96,8 @@ jobs:
         fail_ci_if_error: false
 
   security:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     name: Security Scan
     
     steps:
@@ -107,8 +111,18 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
-        pip install bandit[toml] safety
+        # Freeze the app's dependencies from a fresh venv for safety to scan.
+        # On our runner the setup-python toolcache persists across jobs, so a
+        # freeze of it would also list what other jobs installed there.
+        python -m venv "$RUNNER_TEMP/app-venv"
+        "$RUNNER_TEMP/app-venv/bin/pip" install -r requirements.txt
+        "$RUNNER_TEMP/app-venv/bin/pip" freeze > app-requirements.lock
+        pip install bandit[toml]
+        # safety gets its own venv and scans only the app's frozen deps: its
+        # own deps (filelock) carry advisories, and it crashes at startup when
+        # authlib finds httpx2 in the same env
+        python -m venv "$RUNNER_TEMP/safety-venv"
+        "$RUNNER_TEMP/safety-venv/bin/pip" install safety
     
     - name: Run bandit security linter
       run: |
@@ -117,11 +131,12 @@ jobs:
     
     - name: Run safety check
       run: |
-        safety check --json --output safety-report.json || true
-        safety check
+        "$RUNNER_TEMP/safety-venv/bin/safety" check -r app-requirements.lock --json --output safety-report.json || true
+        "$RUNNER_TEMP/safety-venv/bin/safety" check -r app-requirements.lock
 
   type-check:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     name: Type Check
     
     steps:
@@ -145,7 +160,8 @@ jobs:
       continue-on-error: true  # Don't fail CI on type errors for now
 
   build-test:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     name: Build and Import Test
     needs: [lint, test]
     
@@ -173,9 +189,10 @@ jobs:
         from src.cache.manager import CacheManager
         from src.cache.persistent_manager import PersistentCacheManager
         from src.mcp.server import KeapMCPServer
-        from src.mcp import tools
-        from src.schemas.definitions import Contact, Tag
-        from src.utils import contact_utils, filter_utils
+        # tools, schemas.definitions and utils.contact_utils were folded into
+        # these modules in 9904f56 (2025-06-20)
+        from src.mcp import tools_collections, form_filtering_tools
+        from src.utils import filter_utils
         
         print('✓ All core imports successful')
         
@@ -206,7 +223,8 @@ jobs:
         "
 
   coverage-report:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Linux, deploy]
+    timeout-minutes: 60
     name: Generate Coverage Report
     needs: [test]
     if: github.event_name == 'pull_request'
@@ -232,7 +250,7 @@ jobs:
         pytest tests/unit/ --cov=src --cov-report=html --cov-report=term
     
     - name: Upload coverage HTML report
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: coverage-report
         path: htmlcov/
